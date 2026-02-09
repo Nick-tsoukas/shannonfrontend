@@ -1,0 +1,158 @@
+/* ============================================
+   SHANNON TEHYA MORPH THEME
+   Deep Purple Signature • Continuous Visual Morph
+   ============================================ */
+
+:root {
+  /* Core palette tokens - driven by morph engine */
+  --bg: 250 248 255;
+  --fg: 30 20 50;
+  --muted: 120 100 140;
+  --accent: 138 43 226;
+  --glow: 180 100 255;
+  --gradA: 240 230 255;
+  --gradB: 220 200 245;
+  
+  /* Effect intensities */
+  --overlay: 0.05;
+  --vignette: 0.15;
+  --grain: 0.03;
+  --bloom: 1;
+  --letter-spacing: 0em;
+  
+  /* Transition timing */
+  --morph-speed: 0.3s;
+}
+
+/* ============================================
+   AMBIENT LAYERS
+   ============================================ */
+
+/* Full-screen gradient background */
+.morph-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: linear-gradient(
+    135deg,
+    rgb(var(--gradA)) 0%,
+    rgb(var(--gradB)) 50%,
+    rgb(var(--gradA)) 100%
+  );
+  background-size: 200% 200%;
+  animation: ambientShift 20s ease-in-out infinite;
+}
+
+@keyframes ambientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Radial vignette overlay */
+.morph-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    transparent 40%,
+    rgba(0, 0, 0, var(--vignette)) 100%
+  );
+}
+
+/* Subtle grain texture - static, no animation to avoid flicker */
+.morph-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 512px 512px;
+  mix-blend-mode: overlay;
+}
+
+/* Bloom/glow effect layer - intensity driven by --bloom */
+.morph-bloom {
+  position: fixed;
+  inset: 0;
+  z-index: -8;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 90% 70% at 50% 50%,
+    rgba(var(--glow), calc(var(--overlay) * var(--bloom))) 0%,
+    rgba(var(--accent), calc(var(--overlay) * var(--bloom) * 0.3)) 40%,
+    transparent 70%
+  );
+  filter: blur(calc(40px * var(--bloom)));
+  animation: bloomPulse 8s ease-in-out infinite;
+}
+
+@keyframes bloomPulse {
+  0%, 100% { opacity: calc(0.5 * var(--bloom)); transform: scale(1); }
+  50% { opacity: calc(0.8 * var(--bloom)); transform: scale(1.08); }
+}
+
+/* Secondary neon bleed for Dream - radial center glow */
+.morph-bloom::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--accent), calc(var(--overlay) * var(--bloom) * 0.4)) 0%,
+    transparent 50%
+  );
+  filter: blur(80px);
+  opacity: var(--bloom);
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+/* Smooth transitions for morphing elements */
+.morph-transition {
+  transition: 
+    color var(--morph-speed) ease-out,
+    background-color var(--morph-speed) ease-out,
+    border-color var(--morph-speed) ease-out,
+    box-shadow var(--morph-speed) ease-out;
+}
+
+/* Glow text effect - intensity scales with bloom */
+.morph-glow-text {
+  text-shadow: 
+    0 0 calc(20px * var(--bloom)) rgba(var(--glow), calc(0.4 * var(--bloom))),
+    0 0 calc(40px * var(--bloom)) rgba(var(--glow), calc(0.2 * var(--bloom))),
+    0 0 calc(60px * var(--bloom)) rgba(var(--accent), calc(0.15 * var(--bloom)));
+  letter-spacing: var(--letter-spacing);
+}
+
+/* Chromatic aberration glow for Dream mode headings */
+.morph-chromatic {
+  text-shadow: 
+    calc(-2px * var(--bloom)) 0 calc(10px * var(--bloom)) rgba(var(--accent), calc(0.5 * var(--bloom))),
+    calc(2px * var(--bloom)) 0 calc(10px * var(--bloom)) rgba(var(--glow), calc(0.5 * var(--bloom))),
+    0 0 calc(30px * var(--bloom)) rgba(var(--glow), calc(0.3 * var(--bloom))),
+    0 0 calc(60px * var(--bloom)) rgba(var(--accent), calc(0.2 * var(--bloom)));
+  letter-spacing: var(--letter-spacing);
+}
+
+/* Glow border effect - scales with bloom */
+.morph-glow-border {
+  box-shadow: 
+    0 0 calc(15px * var(--bloom)) rgba(var(--glow), calc(0.3 * var(--bloom))),
+    0 0 calc(30px * var(--bloom)) rgba(var(--glow), calc(0.15 * var(--bloom))),
+    inset 0 0 calc(15px * var(--bloom)) rgba(var(--glow), calc(0.05 * var(--bloom)));
+}
+
+/* Glass panel effect */
+.morph-glass {
+  background: rgba(var(--bg), 0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(var(--fg), 0.1);
+}
