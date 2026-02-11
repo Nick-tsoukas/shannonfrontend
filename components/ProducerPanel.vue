@@ -96,11 +96,120 @@
           </div>
         </div>
 
-        <!-- Hero Layout Selector -->
+        <!-- Hero Component Selector -->
         <div class="mt-3 pt-3 border-t border-[rgb(var(--fg)/0.1)]">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs text-[rgb(var(--muted))] uppercase tracking-wider">
-              Hero Layout
+              Hero Component
+            </span>
+            <div class="flex gap-1">
+              <button 
+                @click="prevHero"
+                class="w-6 h-6 rounded flex items-center justify-center text-[rgb(var(--muted))] hover:text-[rgb(var(--fg))] hover:bg-[rgb(var(--fg)/0.1)] transition-colors"
+              >
+                ←
+              </button>
+              <button 
+                @click="nextHero"
+                class="w-6 h-6 rounded flex items-center justify-center text-[rgb(var(--muted))] hover:text-[rgb(var(--fg))] hover:bg-[rgb(var(--fg)/0.1)] transition-colors"
+              >
+                →
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button
+              v-for="hero in heroComponents"
+              :key="hero.value"
+              @click="setActiveHero(hero.value)"
+              :title="hero.description"
+              :class="[
+                'py-1.5 px-1 text-[10px] font-medium rounded transition-all truncate',
+                activeHero === hero.value
+                  ? 'bg-[rgb(var(--accent))] text-white'
+                  : 'bg-[rgb(var(--fg)/0.05)] text-[rgb(var(--muted))] hover:bg-[rgb(var(--fg)/0.1)]'
+              ]"
+            >
+              {{ hero.label }}
+            </button>
+          </div>
+          
+          <!-- Image Opacity Slider -->
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] text-[rgb(var(--muted))] uppercase tracking-wider">
+                Image Opacity
+              </span>
+              <span class="text-[10px] font-mono text-[rgb(var(--fg))]">
+                {{ Math.round(heroImageOpacity * 100) }}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              :value="heroImageOpacity * 100"
+              @input="setImageOpacity($event.target.value / 100)"
+              class="opacity-slider w-full"
+            />
+          </div>
+
+          <!-- Background Image Selector -->
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] text-[rgb(var(--muted))] uppercase tracking-wider">
+                Background Image
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button
+                v-for="img in backgroundImages"
+                :key="img.value"
+                @click="setBackgroundImage(img.value)"
+                :class="[
+                  'py-1.5 px-1 text-[10px] font-medium rounded transition-all truncate',
+                  heroBackgroundImage === img.value
+                    ? 'bg-[rgb(var(--accent))] text-white'
+                    : 'bg-[rgb(var(--fg)/0.05)] text-[rgb(var(--muted))] hover:bg-[rgb(var(--fg)/0.1)]'
+                ]"
+              >
+                {{ img.label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Effect Toggles -->
+          <div class="mt-3 flex gap-2">
+            <button
+              @click="toggleTextClip"
+              :class="[
+                'flex-1 py-1.5 px-2 text-[10px] font-medium rounded transition-all',
+                heroTextClipEnabled
+                  ? 'bg-[rgb(var(--accent))] text-white'
+                  : 'bg-[rgb(var(--fg)/0.05)] text-[rgb(var(--muted))] hover:bg-[rgb(var(--fg)/0.1)]'
+              ]"
+            >
+              Petals Text
+            </button>
+            <button
+              @click="toggleShader"
+              :class="[
+                'flex-1 py-1.5 px-2 text-[10px] font-medium rounded transition-all',
+                heroShaderEnabled
+                  ? 'bg-[rgb(var(--accent))] text-white'
+                  : 'bg-[rgb(var(--fg)/0.05)] text-[rgb(var(--muted))] hover:bg-[rgb(var(--fg)/0.1)]'
+              ]"
+            >
+              Shader
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Layout Selector (for Hero 1) -->
+        <div v-if="activeHero === 'one'" class="mt-3 pt-3 border-t border-[rgb(var(--fg)/0.1)]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-[rgb(var(--muted))] uppercase tracking-wider">
+              Hero 1 Layout
             </span>
             <div class="flex gap-1">
               <button 
@@ -241,11 +350,25 @@ const {
 const {
   heroLayout,
   heroImageMode,
+  heroImageOpacity,
+  heroBackgroundImage,
+  heroTextClipEnabled,
+  heroShaderEnabled,
+  activeHero,
   layouts: heroLayouts,
+  heroComponents,
+  backgroundImages,
   setLayout: setHeroLayout,
   nextLayout,
   prevLayout,
-  cycleImageMode
+  cycleImageMode,
+  setImageOpacity,
+  setBackgroundImage,
+  toggleTextClip,
+  toggleShader,
+  setActiveHero,
+  nextHero,
+  prevHero
 } = useHeroLayout()
 
 const {
@@ -321,5 +444,42 @@ onUnmounted(() => {
 .fade-leave-to {
   opacity: 0;
   transform: translateY(-10px);
+}
+
+/* Opacity slider styling */
+.opacity-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(var(--fg), 0.1);
+  outline: none;
+  cursor: pointer;
+}
+
+.opacity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(var(--accent), 0.3);
+  transition: transform 0.15s ease;
+}
+
+.opacity-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.opacity-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 6px rgba(var(--accent), 0.3);
 }
 </style>

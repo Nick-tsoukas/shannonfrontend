@@ -5,13 +5,13 @@
       <div 
         v-if="heroImageMode !== 'hide'"
         class="absolute inset-0 z-0 overflow-hidden transition-opacity duration-500"
-        :class="heroImageMode === 'ghost' ? 'opacity-50' : 'opacity-100'"
-        :style="{ transform: `translateY(${parallaxOffset * 0.3}px)` }"
+        :style="{ transform: `translateY(${parallaxOffset * 0.3}px)`, opacity: heroImageOpacity }"
       >
         <img
-          src="/forest-image.jpg"
+          :src="heroBackgroundImage"
           alt="Shannon Tehya"
-          class="ken-burns w-full h-full object-cover object-[50%_35%]"
+          class="ken-burns w-full h-full object-cover"
+          :style="{ objectPosition: heroImagePosition }"
           :class="[
             { 'ken-burns-active': isLoaded },
             heroImageMode === 'ghost' ? 'mix-blend-luminosity' : ''
@@ -27,6 +27,7 @@
 
     <!-- Shader Background Layer -->
     <ShaderBackground 
+      v-if="heroShaderEnabled"
       class="absolute inset-0 z-15 mix-blend-screen pointer-events-none" 
       @ready="onShaderReady"
     />
@@ -43,7 +44,7 @@
         <div class="hero-fade-up w-16 h-px bg-gradient-to-r from-[rgb(var(--accent))] to-transparent mb-8" style="animation-delay: 0.1s" />
         <h1 class="hero-fade-up hero-headline mb-6" style="animation-delay: 0.2s">
           <span class="block text-[rgb(var(--fg)/0.6)] text-lg md:text-xl font-light tracking-[0.2em] uppercase mb-2">Introducing</span>
-          <span class="block hero-name">Shannon Tehya</span>
+          <span class="block hero-name" :class="{ 'text-clip-petals': heroTextClipEnabled }">Shannon Tehya</span>
         </h1>
         <p class="hero-fade-up text-xl md:text-2xl text-[rgb(var(--fg)/0.9)] font-light mb-8 leading-relaxed" style="animation-delay: 0.3s">
           A celebration of life, love, and live music.
@@ -71,7 +72,7 @@
         <div class="hero-fade-up w-16 h-px bg-gradient-to-l from-[rgb(var(--accent))] to-transparent mb-8 ml-auto" style="animation-delay: 0.1s" />
         <h1 class="hero-fade-up hero-headline mb-6" style="animation-delay: 0.2s">
           <span class="block text-[rgb(var(--fg)/0.6)] text-lg md:text-xl font-light tracking-[0.2em] uppercase mb-2">Introducing</span>
-          <span class="block hero-name">Shannon Tehya</span>
+          <span class="block hero-name" :class="{ 'text-clip-petals': heroTextClipEnabled }">Shannon Tehya</span>
         </h1>
         <p class="hero-fade-up text-xl md:text-2xl text-[rgb(var(--fg)/0.9)] font-light mb-8 leading-relaxed" style="animation-delay: 0.3s">
           A celebration of life, love, and live music.
@@ -97,7 +98,7 @@
     >
       <div class="text-center max-w-2xl">
         <h1 class="hero-fade-up mb-4" style="animation-delay: 0.2s">
-          <span class="hero-name-minimal">Shannon Tehya</span>
+          <span class="hero-name-minimal" :class="{ 'text-clip-petals': heroTextClipEnabled }">Shannon Tehya</span>
         </h1>
         <p class="hero-fade-up text-lg md:text-xl text-[rgb(var(--fg)/0.7)] font-light mb-6" style="animation-delay: 0.3s">
           Music. Movement. Community.
@@ -120,7 +121,7 @@
         <div class="hero-fade-up w-12 h-px bg-[rgb(var(--accent))] mb-6" style="animation-delay: 0.1s" />
         <h1 class="hero-fade-up mb-4" style="animation-delay: 0.2s">
           <span class="block text-[rgb(var(--fg)/0.5)] text-sm font-light tracking-[0.3em] uppercase mb-3">Artist</span>
-          <span class="block hero-name-split">Shannon<br/>Tehya</span>
+          <span class="block hero-name-split" :class="{ 'text-clip-petals': heroTextClipEnabled }">Shannon<br/>Tehya</span>
         </h1>
         <p class="hero-fade-up text-base md:text-lg text-[rgb(var(--fg)/0.7)] font-light mb-6 leading-relaxed" style="animation-delay: 0.3s">
           A celebration of life, love, and live music.
@@ -161,7 +162,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useHeroLayout } from '~/composables/useHeroLayout'
 
-const { heroLayout, heroImageMode } = useHeroLayout()
+const { heroLayout, heroImageMode, heroImageOpacity, heroBackgroundImage, heroImagePosition, heroTextClipEnabled, heroShaderEnabled } = useHeroLayout()
 
 const heroRef = ref(null)
 const parallaxOffset = ref(0)
@@ -231,6 +232,16 @@ onUnmounted(() => {
   text-shadow: 
     0 0 60px rgba(var(--accent), 0.2),
     0 0 120px rgba(var(--accent), 0.1);
+}
+
+/* Petals text clip effect */
+.text-clip-petals {
+  background: url('/petals.jpg') center/cover !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  text-shadow: none !important;
 }
 
 /* Fade up animation */

@@ -11,7 +11,11 @@
 
     <!-- Hero Section - Night baseline -->
     <MorphSection target="night" :priority="1.5" min-height="100vh">
-      <HeroSection />
+      <Transition name="hero-swap" mode="out-in">
+        <HeroSection v-if="activeHero === 'one'" key="hero-one" />
+        <HeroTwo v-else-if="activeHero === 'two'" key="hero-two" />
+        <HeroThree v-else-if="activeHero === 'three'" key="hero-three" />
+      </Transition>
     </MorphSection>
 
     <!-- Intro Section - with toggleable shader -->
@@ -73,6 +77,9 @@
 </template>
 
 <script setup>
+import { useHeroLayout } from '~/composables/useHeroLayout'
+
+const { activeHero } = useHeroLayout()
 </script>
 
 <style>
@@ -82,5 +89,21 @@
 }
 .delay-200 {
   animation-delay: 200ms;
+}
+
+/* Hero swap transition */
+.hero-swap-enter-active,
+.hero-swap-leave-active {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.hero-swap-enter-from {
+  opacity: 0;
+  transform: scale(1.02);
+}
+
+.hero-swap-leave-to {
+  opacity: 0;
+  transform: scale(0.98);
 }
 </style>
